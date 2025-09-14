@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Orari Lavoro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold tracking-tight">Dashboard Orari Lavoro</h1>
+            <p class="text-slate-600">Gestisci le tue ore e sincronizza con Google Sheets.</p>
+        </header>
+
+        <!-- Sezione Controlli -->
+        <div class="mb-6 flex flex-wrap gap-4 items-center justify-between">
+            <div class="flex flex-wrap gap-4">
+                <button id="add-hour-btn" class="bg-slate-900 text-white hover:bg-slate-800 px-4 py-2 rounded-md font-semibold">Aggiungi Ore</button>
+                <button id="add-company-btn" class="bg-white text-slate-900 border border-slate-300 hover:bg-slate-100 px-4 py-2 rounded-md font-semibold">Aggiungi Azienda</button>
+                <button id="sync-btn" class="bg-green-600 text-white hover:bg-green-700 px-4 py-2 rounded-md font-semibold flex items-center gap-2">
+                    <svg class="icon-sync" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
+                    Sincronizza da Sheet
+                </button>
+            </div>
+            <div class="flex items-center gap-2">
+                <label for="month-filter" class="font-semibold">Filtra per mese:</label>
+                <select id="month-filter" class="border border-slate-300 rounded-md p-2 bg-white"></select>
+            </div>
+        </div>
+
+        <!-- Sezione Riepiloghi Totali (con ID per i valori) -->
+        <div id="summary-section" class="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-4">
+                <h3 class="text-sm font-semibold text-slate-500">Ore Ordinarie Totali</h3>
+                <p id="summary-regular-hours" class="text-2xl font-bold">0.00</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-4">
+                <h3 class="text-sm font-semibold text-slate-500">Ore Straordinario Totali</h3>
+                <p id="summary-overtime-hours" class="text-2xl font-bold">0.00</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-4">
+                <h3 class="text-sm font-semibold text-slate-500">Ore Complessive</h3>
+                <p id="summary-total-hours" class="text-2xl font-bold">0.00</p>
+            </div>
+        </div>
+
+        <!-- SEZIONE STIPENDI AGGIORNATA -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold tracking-tight mb-4">Riepilogo Stipendi Mensili</h2>
+            <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
+                 <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-sm">
+                            <tr>
+                                <th class="p-4 font-semibold">Mese</th>
+                                <th class="p-4 font-semibold text-right">Ore Ordinarie</th>
+                                <th class="p-4 font-semibold text-right">Straordinari (Pagati)</th>
+                                <th class="p-4 font-semibold text-right">Stipendio Previsto (Ord)</th>
+                                <th class="p-4 font-semibold text-right">Stipendio Reale (Ord)</th>
+                                <th class="p-4 font-semibold text-right">Stipendio Straordinari</th>
+                                <th class="p-4 font-semibold text-right">Stipendio Totale</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salary-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sezione Grafico -->
+        <div class="mb-8 bg-white border border-slate-200 rounded-lg shadow-sm p-4 h-80">
+            <h2 class="text-lg font-semibold mb-4">Andamento Ore Lavorate</h2>
+            <canvas id="hours-chart"></canvas>
+        </div>
+
+        <!-- Sezione Tabella Ore Dettagliata -->
+        <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="p-4 font-semibold">Azienda</th>
+                            <th class="p-4 font-semibold">Inizio</th>
+                            <th class="p-4 font-semibold">Fine</th>
+                            <th class="p-4 font-semibold">Pausa</th>
+                            <th class="p-4 font-semibold">Note</th>
+                            <th class="p-4 font-semibold text-right">Azioni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hours-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale -->
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-white rounded-lg shadow-xl w-full max-w-md"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
