@@ -69,7 +69,7 @@ Il backend ha bisogno di credenziali per poter modificare il tuo foglio Google.
 4.  **Avvia il Server**
     -   Lancia il backend con questo comando:
         ```bash
-        uvicorn main:app --reload
+        uvicorn main:app --reload --host 0.0.0.0
         ```
     -   Il server sarà attivo all'indirizzo `http://127.0.0.1:8000`.
 
@@ -79,7 +79,7 @@ Il backend ha bisogno di credenziali per poter modificare il tuo foglio Google.
     -   Apri un **secondo terminale** nella cartella del progetto.
     -   Se hai Python installato, esegui questo semplice server web:
         ```bash
-        python -m http.server 8080
+        python3 -m http.server 8080
         ```
     -   (In alternativa, usa un'estensione come "Live Server" su Visual Studio Code).
 

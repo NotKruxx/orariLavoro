@@ -5,10 +5,8 @@ from typing import Optional, List
 from datetime import datetime
 import pandas as pd
 
-# Importa il nostro modulo database
 import database
 
-# --- Modelli di Dati Pydantic ---
 class Company(BaseModel):
     id: int
     name: str
@@ -31,7 +29,6 @@ class HourEntryCreate(BaseModel):
     lunch_break: bool = False
     notes: Optional[str] = None
 
-# Modelli per gli Stipendi
 class SalaryCreate(BaseModel):
     month: str  # Formato atteso: "YYYY-MM"
     amount: float
@@ -40,7 +37,6 @@ class SalaryInfo(BaseModel):
     month: str
     amount: float
 
-# --- Inizializzazione dell'App FastAPI ---
 app = FastAPI(title="Orari Lavoro API")
 
 app.add_middleware(
@@ -48,17 +44,14 @@ app.add_middleware(
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"],    
 )
 
-# Inizializza la connessione al database all'avvio
 db_connection = database.setup_database()
 
-# --- Endpoint dell'API ---
 
 @app.get("/hours", response_model=List[HourEntry])
 def read_all_hours():
-    """Endpoint per leggere tutte le ore dal database."""
     if not db_connection:
         raise HTTPException(status_code=500, detail="Connessione al database non riuscita.")
     df = database.get_all_hours(db_connection)
@@ -74,7 +67,6 @@ def read_all_hours():
 
 @app.post("/hours", response_model=HourEntry, status_code=201)
 def create_work_entry(entry: HourEntryCreate):
-    """Endpoint per creare una nuova registrazione di ore."""
     new_id = database.add_work_entry(db_connection, **entry.dict())
     df = database.get_all_hours(db_connection)
     new_entry = df[df['id'] == new_id].iloc[0].to_dict()
@@ -83,7 +75,6 @@ def create_work_entry(entry: HourEntryCreate):
 
 @app.put("/hours/{entry_id}", response_model=HourEntry)
 def update_work_entry(entry_id: int, entry: HourEntryCreate):
-    """Endpoint per aggiornare una registrazione esistente."""
     updated_id = database.update_work_entry(db_connection, entry_id, entry.dict())
     if not updated_id:
         raise HTTPException(status_code=404, detail="Voce non trovata")
@@ -94,7 +85,6 @@ def update_work_entry(entry_id: int, entry: HourEntryCreate):
 
 @app.delete("/hours/{entry_id}", status_code=200)
 def remove_work_entry(entry_id: int):
-    """Endpoint per cancellare una registrazione."""
     success = database.delete_work_entry(db_connection, entry_id)
     if not success:
         raise HTTPException(status_code=404, detail="Voce non trovata")
@@ -102,22 +92,18 @@ def remove_work_entry(entry_id: int):
 
 @app.get("/companies", response_model=List[Company])
 def read_companies():
-    """Endpoint per leggere tutte le aziende."""
     return database.get_companies(db_connection).to_dict(orient='records')
 
 @app.post("/companies", response_model=Company, status_code=201)
 def create_company(company: CompanyCreate):
-    """Endpoint per creare una nuova azienda."""
     new_id = database.add_company(db_connection, company.name)
     if new_id is None:
         raise HTTPException(status_code=409, detail="Azienda con questo nome già esistente")
     return {"id": new_id, "name": company.name}
 
-# --- NUOVI ENDPOINT PER LA GESTIONE DEGLI STIPENDI ---
 
 @app.get("/salaries", response_model=List[SalaryInfo])
 def get_salaries():
-    """Recupera tutti gli stipendi reali salvati."""
     if not db_connection:
         raise HTTPException(status_code=500, detail="Connessione al database non riuscita.")
     salaries_df = database.get_all_salaries(db_connection)
@@ -125,7 +111,6 @@ def get_salaries():
 
 @app.post("/salaries", status_code=200)
 def save_salary(salary: SalaryCreate):
-    """Salva o aggiorna lo stipendio reale di un mese."""
     if not db_connection:
         raise HTTPException(status_code=500, detail="Connessione al database non riuscita.")
     success = database.save_salary(db_connection, salary.month, salary.amount)
@@ -135,7 +120,6 @@ def save_salary(salary: SalaryCreate):
 
 @app.post("/sync-sheet", status_code=200)
 def trigger_sync():
-    """Avvia la sincronizzazione da Google Sheets."""
     result = database.sync_from_google_sheet(db_connection)
     if "error" in result:
         raise HTTPException(status_code=500, detail=result["error"])

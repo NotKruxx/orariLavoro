@@ -7,19 +7,16 @@ from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
-# --- CONFIGURAZIONE ---
 SPREADSHEET_ID = 'SPREADSHEET_ID'
 RANGE_NAME = 'RegistroOre!A:I' 
 DB_FILE = "database.sqlite3"
 
 def get_sheet_service():
-    """Crea e restituisce un'istanza del servizio Google Sheets."""
     SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
     creds = Credentials.from_service_account_file('credentials.json', scopes=SCOPES)
     return build('sheets', 'v4', credentials=creds)
 
 def setup_database():
-    """Inizializza il DB e crea le tabelle necessarie."""
     try:
         con = sqlite3.connect(DB_FILE, check_same_thread=False, detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES)
         cur = con.cursor()
@@ -54,7 +51,6 @@ def setup_database():
         return None
 
 def get_or_create_azienda(con, nome_azienda):
-    """Cerca un'azienda per nome. Se non esiste, la crea. Restituisce sempre l'ID."""
     cur = con.cursor()
     cur.execute("SELECT id FROM azienda WHERE name = ?", (nome_azienda,))
     result = cur.fetchone()
@@ -66,7 +62,6 @@ def get_or_create_azienda(con, nome_azienda):
         return cur.lastrowid
 
 def sync_from_google_sheet(con):
-    """Svuota la tabella locale e la ripopola, gestendo dinamicamente le aziende."""
     try:
         service = get_sheet_service()
         result = service.spreadsheets().values().get(spreadsheetId=SPREADSHEET_ID, range=RANGE_NAME).execute()
@@ -148,15 +143,12 @@ def add_company(con, name):
     con.commit()
     return cur.lastrowid
 
-# --- NUOVE FUNZIONI PER GESTIRE GLI STIPENDI ---
 
 def get_all_salaries(con):
-    """Legge tutti gli stipendi salvati dalla tabella `salaries`."""
     query = "SELECT month, amount FROM salaries ORDER BY month DESC"
     return pd.read_sql_query(query, con)
 
 def save_salary(con, month, amount):
-    """Salva o aggiorna lo stipendio per un dato mese (upsert)."""
     try:
         cur = con.cursor()
         cur.execute("INSERT OR REPLACE INTO salaries (month, amount) VALUES (?, ?)", (month, amount))

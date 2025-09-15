@@ -1,26 +1,17 @@
-# --- Ambiente Virtuale Python ---
-# Ignora la cartella dell'ambiente virtuale
 venv/
 __pycache__/
 
-# --- Credenziali e File Sensibili ---
-# NON CARICARE MAI QUESTO FILE SU GITHUB! Contiene le chiavi di accesso.
 credentials.json
 
-# File di variabili d'ambiente
 .env
 
-# --- Database Locale ---
-# Ignora il file del database che contiene tutti i dati personali
 *.sqlite3
 database.sqlite3
 
-# --- File specifici del Sistema Operativo/Editor ---
 .DS_Store
 .vscode/
 .idea/
 
-# --- File di build e cache di Python ---
 *.pyc
 *.pyo
 build/
